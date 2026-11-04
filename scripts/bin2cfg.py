@@ -8,6 +8,7 @@ Converts Stalker 2 ".bin" configs back into the human-readable ".cfg" text forma
 * Binary reader PR by thexii: https://github.com/sdwvit/S2CfgToJSON/pull/1
 * Updated for Version 2.0.5 binary format changes
 * Fixed field duplication when using refkey inheritance
+* Fixed key names starting with a number
 
 Usage:
     python3 bin2cfg.py input.cfg.bin [output.cfg]
@@ -229,9 +230,8 @@ def js_parse_int(s: str) -> Optional[int]:
 def is_number(ref: Union[str, int]) -> bool:
     if isinstance(ref, int):
         return True
-    parsed = js_parse_int(str(ref))
-    return parsed is not None
-
+    # the whole key must be an integer: "2DEvent" or a GUID like "65A1..." is a name, not an index
+    return re.fullmatch(r"\s*[+-]?\d+\s*", str(ref)) is not None
 
 def extract_key_from_brackets(key: str) -> str:
     m = re.search(r"\[(.+)]", key)
